@@ -100,6 +100,91 @@ label span {
   line-height: 0.95;
 }
 
+.lane-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.lane-card {
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 15, 28, 0.58);
+  box-shadow: 0 16px 50px rgba(4, 10, 20, 0.24);
+  backdrop-filter: blur(16px);
+}
+
+.lane-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.lane-name {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lane-card strong {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.lane-card p {
+  min-height: 44px;
+  color: rgba(230, 238, 249, 0.72);
+  font-size: 0.92rem;
+}
+
+.lane-progress-track {
+  height: 10px;
+  margin: 14px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.lane-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.lane-meta {
+  color: rgba(247, 251, 255, 0.82);
+  font-size: 0.85rem;
+}
+
+.lane-glow .lane-name,
+.lane-glow strong {
+  color: #ffd6a5;
+}
+
+.lane-glow .lane-progress-fill {
+  background: linear-gradient(90deg, #ffb86b, #ffd6a5);
+}
+
+.lane-steady .lane-name,
+.lane-steady strong {
+  color: #a9d5ff;
+}
+
+.lane-steady .lane-progress-fill {
+  background: linear-gradient(90deg, #66bfff, #a9d5ff);
+}
+
+.lane-deep .lane-name,
+.lane-deep strong {
+  color: #d7c2ff;
+}
+
+.lane-deep .lane-progress-fill {
+  background: linear-gradient(90deg, #b58cff, #d7c2ff);
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
@@ -320,6 +405,7 @@ textarea {
 }
 
 @media (max-width: 960px) {
+  .lane-summary,
   .hero-panel,
   .workspace-grid {
     grid-template-columns: 1fr;

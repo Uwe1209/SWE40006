@@ -1,4 +1,5 @@
 import { useMemo, useReducer, useState } from 'react'
+import FocusLaneSummary from './components/FocusLaneSummary'
 import HeroPanel from './components/HeroPanel'
 import TaskBoard from './components/TaskBoard'
 import TaskComposer from './components/TaskComposer'
@@ -76,6 +77,8 @@ function App(): React.JSX.Element {
         focusScore={focusScore}
         totalCount={tasks.length}
       />
+
+      <FocusLaneSummary tasks={tasks} />
 
       <section className="workspace-grid">
         <TaskComposer

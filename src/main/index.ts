@@ -1,9 +1,12 @@
-import { app, shell, BrowserWindow } from 'electron'
+import { app, shell, BrowserWindow, dialog } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { autoUpdater } from 'electron-updater'
 import icon from '../../resources/icon.png?asset'
 
-function createWindow(): void {
+let hasShownUpdateAvailableNotice = false
+
+function createWindow(): BrowserWindow {
   const mainWindow = new BrowserWindow({
     width: 1240,
     height: 820,
@@ -35,6 +38,74 @@ function createWindow(): void {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+
+  return mainWindow
+}
+
+function setupAutoUpdater(): void {
+  if (is.dev) {
+    return
+  }
+
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = true
+
+  autoUpdater.on('checking-for-update', () => {
+    console.log('Checking for app updates...')
+  })
+
+  autoUpdater.on('update-available', (info) => {
+    console.log(`Update available: ${info.version}`)
+
+    if (hasShownUpdateAvailableNotice) {
+      return
+    }
+
+    hasShownUpdateAvailableNotice = true
+
+    const activeWindow = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
+
+    void dialog.showMessageBox(activeWindow, {
+      type: 'info',
+      buttons: ['OK'],
+      defaultId: 0,
+      title: 'Update available',
+      message: `Momentum Desk ${info.version} is available.`,
+      detail:
+        'The update is being downloaded in the background and you will be prompted to restart when it is ready.'
+    })
+  })
+
+  autoUpdater.on('update-not-available', () => {
+    console.log('App is up to date.')
+  })
+
+  autoUpdater.on('error', (error) => {
+    console.error('Auto-update failed:', error)
+  })
+
+  autoUpdater.on('download-progress', (progress) => {
+    console.log(`Update download progress: ${Math.round(progress.percent)}%`)
+  })
+
+  autoUpdater.on('update-downloaded', async (info) => {
+    const activeWindow = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
+    const { response } = await dialog.showMessageBox(activeWindow, {
+      type: 'info',
+      buttons: ['Restart now', 'Later'],
+      defaultId: 0,
+      cancelId: 1,
+      title: 'Update ready',
+      message: `Momentum Desk ${info.version} has been downloaded.`,
+      detail: 'Restart the app to finish installing the update.'
+    })
+
+    if (response === 0) {
+      autoUpdater.quitAndInstall()
+    }
+  })
+
+  void autoUpdater.checkForUpdatesAndNotify()
 }
 
 // This method will be called when Electron has finished
@@ -51,11 +122,14 @@ app.whenReady().then(() => {
   })
 
   createWindow()
+  setupAutoUpdater()
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow()
+    }
   })
 })
 
